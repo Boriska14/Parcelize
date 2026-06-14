@@ -1,15 +1,17 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const ThemeContext = createContext(null);
 
+function readStored() {
+  try {
+    return localStorage.getItem("parcelize-theme") || "light";
+  } catch {
+    return "light";
+  }
+}
+
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem("parcelize-theme") || "light";
-    } catch {
-      return "light";
-    }
-  });
+  const [theme, setTheme] = useState(readStored);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -17,14 +19,18 @@ export function ThemeProvider({ children }) {
     else root.classList.remove("dark");
     try {
       localStorage.setItem("parcelize-theme", theme);
-    } catch {}
+    } catch (err) {
+      console.warn("theme persist failed", err);
+    }
   }, [theme]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggle: () => setTheme((t) => (t === "dark" ? "light" : "dark")) }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const toggle = useCallback(() => {
+    setTheme((t) => (t === "dark" ? "light" : "dark"));
+  }, []);
+
+  const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

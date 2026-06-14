@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
@@ -19,6 +19,16 @@ const STATUS_LABEL = {
   completed: { label: "Terminé", color: "success" },
 };
 
+function renderParcels({ loading, items, role, emptyText }) {
+  if (loading) return <EmptyState text="Chargement…" />;
+  if (items.length === 0) return <EmptyState text={emptyText} />;
+  return (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {items.map((p) => <ParcelCard key={p.id} parcel={p} role={role} />)}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [trips, setTrips] = useState([]);
@@ -26,7 +36,7 @@ export default function Dashboard() {
   const [incoming, setIncoming] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const [a, b, c] = await Promise.all([
@@ -38,8 +48,11 @@ export default function Dashboard() {
     } catch (e) {
       toast.error(formatApiError(e));
     } finally { setLoading(false); }
-  }
-  useEffect(() => { load(); }, []);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6">
@@ -67,23 +80,17 @@ export default function Dashboard() {
         </TabsList>
 
         <TabsContent value="outgoing" className="mt-6">
-          {loading ? <EmptyState text="Chargement…" /> : outgoing.length === 0 ? <EmptyState text="Aucun envoi pour l'instant." /> : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {outgoing.map((p) => <ParcelCard key={p.id} parcel={p} role="sender" />)}
-            </div>
-          )}
+          {renderParcels({ loading, items: outgoing, role: "sender", emptyText: "Aucun envoi pour l'instant." })}
         </TabsContent>
 
         <TabsContent value="incoming" className="mt-6">
-          {loading ? <EmptyState text="Chargement…" /> : incoming.length === 0 ? <EmptyState text="Aucune demande reçue." /> : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {incoming.map((p) => <ParcelCard key={p.id} parcel={p} role="traveler" />)}
-            </div>
-          )}
+          {renderParcels({ loading, items: incoming, role: "traveler", emptyText: "Aucune demande reçue." })}
         </TabsContent>
 
         <TabsContent value="trips" className="mt-6">
-          {loading ? <EmptyState text="Chargement…" /> : trips.length === 0 ? <EmptyState text="Aucun voyage publié." /> : (
+          {loading && <EmptyState text="Chargement…" />}
+          {!loading && trips.length === 0 && <EmptyState text="Aucun voyage publié." />}
+          {!loading && trips.length > 0 && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {trips.map((t) => (
                 <Card key={t.id} className="border-border" data-testid={`my-trip-${t.id}`}>

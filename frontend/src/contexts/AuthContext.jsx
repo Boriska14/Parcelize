@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, formatApiError } from "../lib/api";
 
 const AuthContext = createContext(null);
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  async function login(email, password) {
+  const login = useCallback(async (email, password) => {
     try {
       const r = await api.post("/auth/login", { email, password });
       setUser(r.data);
@@ -27,9 +27,9 @@ export function AuthProvider({ children }) {
     } catch (e) {
       return { ok: false, error: formatApiError(e) };
     }
-  }
+  }, []);
 
-  async function register(payload) {
+  const register = useCallback(async (payload) => {
     try {
       const r = await api.post("/auth/register", payload);
       setUser(r.data);
@@ -37,29 +37,32 @@ export function AuthProvider({ children }) {
     } catch (e) {
       return { ok: false, error: formatApiError(e) };
     }
-  }
+  }, []);
 
-  async function logout() {
+  const logout = useCallback(async () => {
     try {
       await api.post("/auth/logout");
-    } catch (_) {}
+    } catch (err) {
+      console.warn("logout failed", err);
+    }
     setUser(null);
-  }
+  }, []);
 
-  async function refreshMe() {
+  const refreshMe = useCallback(async () => {
     try {
       const r = await api.get("/auth/me");
       setUser(r.data);
-    } catch (_) {
+    } catch {
       setUser(null);
     }
-  }
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshMe }}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, refreshMe }),
+    [user, loading, login, register, logout, refreshMe],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

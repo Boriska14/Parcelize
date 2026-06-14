@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, formatApiError } from "../lib/api";
 import { Card, CardContent } from "../components/ui/card";
@@ -10,13 +10,29 @@ import { COUNTRIES, countryLabel } from "../lib/countries";
 import { Plane, ArrowRight, Star, Calendar } from "lucide-react";
 import { toast } from "sonner";
 
+function renderTripsList({ loading, trips }) {
+  if (loading) return <div className="text-muted-foreground py-10 text-center" data-testid="trips-loading">Chargement…</div>;
+  if (trips.length === 0) {
+    return (
+      <Card><CardContent className="py-12 text-center text-muted-foreground" data-testid="trips-empty">
+        Aucun voyage trouvé pour ces critères.
+      </CardContent></Card>
+    );
+  }
+  return (
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="trips-grid">
+      {trips.map((t) => <TripCard key={t.id} trip={t} />)}
+    </div>
+  );
+}
+
 export default function Trips() {
   const [trips, setTrips] = useState([]);
   const [from, setFrom] = useState("ALL");
   const [to, setTo] = useState("ALL");
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const params = {};
     if (from !== "ALL") params.from_country = from;
@@ -29,8 +45,11 @@ export default function Trips() {
     } finally {
       setLoading(false);
     }
-  }
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [from, to]);
+  }, [from, to]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <div className="pt-24 pb-12 max-w-7xl mx-auto px-4 sm:px-6">
@@ -68,17 +87,7 @@ export default function Trips() {
         </div>
       </div>
 
-      {loading ? (
-        <div className="text-muted-foreground py-10 text-center" data-testid="trips-loading">Chargement…</div>
-      ) : trips.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground" data-testid="trips-empty">
-          Aucun voyage trouvé pour ces critères.
-        </CardContent></Card>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="trips-grid">
-          {trips.map((t) => <TripCard key={t.id} trip={t} />)}
-        </div>
-      )}
+      {renderTripsList({ loading, trips })}
     </div>
   );
 }

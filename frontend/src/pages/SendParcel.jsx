@@ -64,14 +64,20 @@ export default function SendParcel() {
   function upd(k, v) { setForm((f) => ({ ...f, [k]: v })); }
 
   useEffect(() => {
+    let mounted = true;
     api.get(`/trips/${tripId}`)
       .then((r) => {
+        if (!mounted) return;
         setTrip(r.data);
-        upd("sender_id_doc_type", suggestedDocType(r.data.from_country));
+        setForm((f) => ({ ...f, sender_id_doc_type: suggestedDocType(r.data.from_country) }));
       })
-      .catch((e) => { toast.error(formatApiError(e)); navigate("/trips"); });
-    // eslint-disable-next-line
-  }, [tripId]);
+      .catch((e) => {
+        if (!mounted) return;
+        toast.error(formatApiError(e));
+        navigate("/trips");
+      });
+    return () => { mounted = false; };
+  }, [tripId, navigate]);
 
   const subtotal = useMemo(() => {
     if (!trip) return 0;

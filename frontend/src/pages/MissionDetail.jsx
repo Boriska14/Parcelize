@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
@@ -24,6 +24,22 @@ const STATUS_LABELS = {
   completed: "Terminé",
 };
 
+const MESSAGE_POLL_MS = 4000;
+
+function renderCompletedAction({ isSender, parcel, id, onDone }) {
+  if (isSender && !parcel.rating) return <RatingPanel id={id} onDone={onDone} />;
+  if (parcel.rating) {
+    return (
+      <div className="text-sm">
+        Note : {"★".repeat(parcel.rating.stars)}
+        {"☆".repeat(5 - parcel.rating.stars)}{" "}
+        <span className="text-muted-foreground">{parcel.rating.comment}</span>
+      </div>
+    );
+  }
+  return <div className="text-sm text-muted-foreground">Mission terminée.</div>;
+}
+
 export default function MissionDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -46,8 +62,10 @@ export default function MissionDetail() {
       try {
         const m = await api.get(`/parcels/${id}/messages`);
         setMessages(m.data);
-      } catch {}
-    }, 4000);
+      } catch (err) {
+        console.warn("message poll failed", err);
+      }
+    }, MESSAGE_POLL_MS);
     return () => clearInterval(t);
   }, [id]);
   useEffect(() => {
@@ -161,11 +179,7 @@ export default function MissionDetail() {
                   <CheckCircle2 className="w-4 h-4 mr-1" /> Confirmer la livraison (libérer le paiement)
                 </Button>
               )}
-              {parcel.status === "completed" && (
-                isSender && !parcel.rating ? <RatingPanel id={id} onDone={loadAll} /> :
-                parcel.rating ? <div className="text-sm">Note : {"★".repeat(parcel.rating.stars)}{"☆".repeat(5 - parcel.rating.stars)} <span className="text-muted-foreground">{parcel.rating.comment}</span></div> :
-                <div className="text-sm text-muted-foreground">Mission terminée.</div>
-              )}
+              {parcel.status === "completed" && renderCompletedAction({ isSender, parcel, id, onDone: loadAll })}
               {parcel.status !== "pending_payment" && !((isTraveler && (parcel.status === "paid" || parcel.status === "accepted" || parcel.status === "in_transit")) || (isSender && parcel.status === "delivered") || parcel.status === "completed") && (
                 <div className="text-sm text-muted-foreground">Aucune action requise pour vous à ce stade.</div>
               )}
