@@ -1,0 +1,120 @@
+{
+  "project_name": "Peer-to-Peer Logistics SaaS",
+  "theme": "Light/Dark Hybrid",
+  "archetype": "Archetype 1: Organic & Earthy",
+  "archetype_reasoning": "Logistics and cross-border peer-to-peer package delivery require immense trust and human connection. We avoid cold 'fintech-bro' styles and instead lean into warm, grounded aesthetics (sand, terracotta) mixed with highly legible, authoritative UI components to ensure users feel safe handling identity documents and cross-border payments.",
+  "colors": {
+    "light_mode": {
+      "background": "#FDFBF7",
+      "surface": "#FFFFFF",
+      "primary": "#1A3B32",
+      "primary_hover": "#244D42",
+      "accent": "#E06D53",
+      "accent_hover": "#C95A42",
+      "text_main": "#111827",
+      "text_muted": "#4B5563",
+      "border": "#E5E7EB",
+      "success": "#059669",
+      "warning": "#D97706",
+      "error": "#DC2626"
+    },
+    "dark_mode": {
+      "background": "#0F172A",
+      "surface": "#1E293B",
+      "primary": "#E06D53",
+      "primary_hover": "#F07E64",
+      "accent": "#A2B29F",
+      "accent_hover": "#B3C3B0",
+      "text_main": "#F9FAFB",
+      "text_muted": "#9CA3AF",
+      "border": "#334155",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444"
+    }
+  },
+  "typography": {
+    "heading_font": "Cabinet Grotesk",
+    "body_font": "IBM Plex Sans",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-none font-black",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-tight font-bold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-semibold",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm uppercase tracking-[0.2em]"
+    }
+  },
+  "layout_spacing": {
+    "marketing_page": "Generous spacing. p-12 to p-24 for sections. Use Mode A: 'Tetris' Grid for features.",
+    "dashboard": "Dense, functional spacing. p-4 to p-6 for containers. Use Mode B: 'Control Room' Grid. Progressive disclosure pattern.",
+    "container_max_width": "max-w-7xl mx-auto",
+    "radius": "rounded-xl for cards, rounded-full for pills/buttons"
+  },
+  "components": {
+    "marketing_hero": {
+      "description": "Bento grid layout with high visual impact. Overlapping elements, non-standard Bootstrap columns. Include the main silhouette traveler image with a bg-black/40 overlay."
+    },
+    "dashboard_cards": {
+      "description": "Flat solid surfaces. 1px border. No heavy shadows to keep it clean and clinical for data tracking.",
+      "classes": "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
+    },
+    "header": {
+      "description": "Sticky Glassmorphism navigation. Must always have visible navigation on desktop.",
+      "classes": "fixed top-0 w-full z-50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-700/50"
+    },
+    "buttons": {
+      "primary": "bg-primary text-white hover:bg-primary-hover rounded-full px-6 py-3 font-medium transition-colors",
+      "accent": "bg-accent text-white hover:bg-accent-hover rounded-full px-6 py-3 font-medium transition-colors"
+    },
+    "forms": {
+      "description": "Strictly use Shadcn UI primitives (Input, Select, Checkbox, Calendar). For identity verification, dynamically reveal fields based on the selected country.",
+      "legal_warning": "High contrast warning block with red borders for weapons/drugs restrictions."
+    }
+  },
+  "motion_and_interaction": {
+    "hover_states": "All interactive elements must explicitly define hover text and bg colors (e.g., hover:bg-slate-100 hover:text-slate-900).",
+    "page_transitions": "Subtle fade-in for progressive disclosure in dashboards.",
+    "buttons": "Active scale-down (active:scale-95)."
+  },
+  "assets": {
+    "icons": {
+      "library": "lucide-react",
+      "style": "Clean, 1.5 stroke width, consistent sizing (w-5 h-5 for inline, w-8 h-8 for featured)."
+    },
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1504150558240-0b4fd8946624?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwyfHx0cmF2ZWxlciUyMGFpcnBvcnQlMjBzdW5zZXR8ZW58MHx8fHwxNzgxNDU0NTMwfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Silhouette of man holding luggage inside airport.",
+        "placement": "Hero section background or Traveler Dashboard welcome card."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1541544181051-e46607bc22a4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwzfHxwYWNrYWdlJTIwZGVsaXZlcnklMjBoYW5kfGVufDB8fHx8MTc4MTQ1NDUzMHww&ixlib=rb-4.1.0&q=85",
+        "description": "Hands carefully holding a fragile box.",
+        "placement": "Sender 'Envoyer un colis' marketing section or Sender Dashboard."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1765475467677-579353b25ce0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwxfHx3ZXN0JTIwYWZyaWNhJTIwY2l0eSUyMHNreWxpbmV8ZW58MHx8fHwxNzgxNDU0NTMwfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern West African city river and bridge.",
+        "placement": "Route/Destinations preview section or onboarding."
+      }
+    ],
+    "logos": {
+      "note": "Mock Mobile Money logos (Orange Money, MTN, Wave) can be text-based badges with brand colors: Orange (#FF7900), MTN Yellow (#FFCC00), Wave Blue (#13CE66) if no clear SVG is available, or use a stylized lucide-react icon (Smartphone) to represent mobile payment."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette. Do NOT use generic Vercel/Stripe 'SaaS Blue' or AI default Teal/Purple.",
+    "Implement pure HTML/Tailwind CSS for marketing landing pages to ensure layout freedom (overlapping bento grids).",
+    "Use Shadcn UI extensively for the SaaS dashboards (Forms, Inputs, Selects, Cards, Dialogs) but strip generic styling to fit the 'Organic & Earthy' theme.",
+    "Add data-testid attributes to ALL interactive elements (buttons, inputs, tabs, specific cards) using kebab-case role-based names (e.g., data-testid='submit-parcel-button').",
+    "Ensure 'prefers-reduced-motion' accessibility is maintained.",
+    "For the dynamic identity form: standard React state must toggle fields (Passport for EU, CNI for West Africa, Titre de séjour for Non-EU) when the country dropdown changes.",
+    "Mask identity numbers and phone numbers partially (e.g., +33 6 ** ** ** 12) for privacy as requested.",
+    "Implement Cost Estimation preview dynamically updating based on Kilos x Price + 5% service fee.",
+    "Use .js/.jsx file extensions and standard React setup. Do not use TypeScript/TSX syntax.",
+    "Include a legal warning modal (Dialog) forcing the user to check a consent box before proceeding with parcel creation.",
+    "Ensure all Shadcn components added are customized slightly to align with the soft, earthy archetype rather than remaining pure default.",
+    "Include an interactive rating system (1-5 stars) mock post-delivery."
+  ]
+}
