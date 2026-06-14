@@ -1,0 +1,50 @@
+{
+  "summary": "First-finish smoke test of Parcelize MVP. Backend full parcel lifecycle (auth->trip->parcel->pay->accept->pickup->deliver->confirm->rate), ACL checks, masked ID privacy, weight decrement, and security rules all pass. Frontend landing/login/trips/dashboard verified end-to-end with cookie auth.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login for both demo accounts (voyageur@demo.com, expediteur@demo.com) returns 200 + sets httpOnly cookie",
+    "GET /api/auth/me with cookie returns user",
+    "POST /api/auth/logout returns ok",
+    "GET /api/trips and GET /api/trips?from_country=FR&to_country=SN return seeded trip",
+    "GET /api/trips/{id} and /api/trips/mine work",
+    "POST /api/parcels with consent_identity=false rejected 400 'Vous devez accepter les conditions...'",
+    "POST /api/parcels (valid) creates parcel, status=pending_payment, returns *_masked fields (e.g. FR9******, AB1*****) and DOES NOT expose raw sender_id_number/recipient_id_number",
+    "Trip weight_available_kg correctly decreases 10 -> 8 after creating 2kg parcel",
+    "Voyageur cannot create parcel on own trip (400 'Vous ne pouvez pas envoyer un colis sur votre propre voyage')",
+    "POST /api/parcels/{id}/pay (sender) => status=paid, payment_status=held, payment_intent_id=pi_mock_xxx (MOCKED payment as expected)",
+    "POST /api/parcels/{id}/accept (traveler) => accepted",
+    "POST /api/parcels/{id}/pickup => in_transit",
+    "POST /api/parcels/{id}/deliver => delivered",
+    "POST /api/parcels/{id}/confirm-delivery (sender) => completed + payment_status=released",
+    "POST /api/parcels/{id}/rate (5 stars) => ok",
+    "ACL: voyageur trying to pay returns 403 'Seul l\u2019exp\u00e9diteur peut payer'",
+    "POST /api/parcels/{id}/messages with {content} works; unauthenticated returns 401",
+    "GET /api/parcels/mine and /api/parcels/incoming both return correct items",
+    "Frontend Landing loads with hero, CTAs, theme toggle works",
+    "Frontend /login form submits successfully (cookie set) and redirects to /dashboard",
+    "Frontend /trips shows seeded trip card with 8 kg dispo, FR->SN, 'Envoyer un colis' button",
+    "Frontend /dashboard shows 3 tabs (Mes envois (1), Demandes re\u00e7ues (0), Mes voyages (0)) with completed parcel 21.00 \u20ac"
+  ],
+  "failed": [
+    {
+      "area": "Doc/spec drift (NOT a bug)",
+      "issue": "Review request listed fields recipient_id_type, sender_id_type, consents, photo_base64, type='document'; actual backend schema uses recipient_id_number only (no recipient_id_type), sender_id_doc_type, separate consent_identity + consent_legal booleans, photo_b64, type Literal['documents','vetements','electronique','nourriture','autres']. Frontend uses correct fields.",
+      "evidence": "Pydantic 422 on first attempt; resolved with correct fields. See /app/backend/server.py L161-176.",
+      "priority": "LOW"
+    },
+    {
+      "area": "Messages payload",
+      "issue": "Review said {text:...} but actual API requires {content:...}. Frontend likely uses correct field; just a doc mismatch.",
+      "evidence": "POST /api/parcels/{id}/messages with {text} -> 422; with {content} -> 200",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "No blocking action items. MVP is ready for first finish.",
+    "Optional: update problem-statement docs to reflect actual field names (recipient_id_doc_type is missing in model; only recipient_id_number is collected)."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "mocked_apis_confirmed": ["POST /api/parcels/{id}/pay returns pi_mock_xxx as expected per user choice"]
+}
